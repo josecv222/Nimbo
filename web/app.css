@@ -244,3 +244,19 @@ body{color:var(--text)}.dark-ui{--accent:inherit;--accent-soft:inherit}
 .export-foot{margin:16px 0 0;font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:4px;flex-wrap:wrap}
 .export-foot .text-btn{padding:2px 4px;font-size:12.5px;margin:0}
 .export-foot kbd{font-size:11px;padding:1px 6px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--muted)}
+
+/* 1.9.2 · barra superior pulida: mismas alturas, grupo con forma clara y Exportar con contraste en oscuro */
+.top-actions{gap:8px}
+.top-actions>.icon-btn{width:36px;height:36px;border-radius:11px}
+.top-actions>.icon-btn:hover{background:var(--accent-soft);color:var(--accent)}
+.file-group{height:36px;padding:3px;gap:0;border-radius:11px;background:var(--bg);border:1px solid var(--line);box-shadow:inset 0 1px 0 #ffffff0d}
+.file-group button{height:28px;border-radius:8px}
+.file-save{width:30px}
+.file-sep{height:16px;margin:0 3px;opacity:.9}
+.file-btn{padding:0 10px 0 8px;gap:7px;font-size:13px;font-weight:700;letter-spacing:.005em}
+.file-btn svg,.file-save svg{width:16px;height:16px}
+.export-btn{height:36px;border-radius:11px;padding:0 16px 0 13px;font-size:13.5px;gap:7px}
+.export-btn svg{width:17px;height:17px}
+.dark-ui .file-group{background:color-mix(in srgb,var(--bg) 88%,#000 12%);border-color:color-mix(in srgb,var(--line) 85%,#fff 6%)}
+.dark-ui .export-btn{color:#fff;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 62%,#2b1f4d),color-mix(in srgb,var(--accent) 48%,#6b2f62));box-shadow:inset 0 1px 0 #ffffff2e,0 0 0 1px color-mix(in srgb,var(--accent) 35%,transparent),0 6px 18px #00000055}
+.dark-ui .export-btn:hover{filter:brightness(1.12)}

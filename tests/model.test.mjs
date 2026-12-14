@@ -30,3 +30,13 @@ test('Los objetos se apoyan en la regla y el lápiz sigue su borde',()=>{const r
  const e=rulerEdge({x:400,y:97},[r],16);assert.equal(e.edge,0);const q=alongRuler({x:420,y:80},r,0,2);assert.deepEqual([Math.round(q.x),Math.round(q.y)],[420,98]);});
 test('El lazo elige por centro o por la mayoría de los puntos del trazo',()=>{const a=item('card',0,0,{w:100,h:100}),c=item('card',300,0,{w:100,h:100}),st=normalizedStroke([[10,200,1],[40,210,1],[80,205,1]],3),poly=[[-20,-20],[160,-20],[160,260],[-20,260]];const ids=lassoPick([a,c,st,item('connector',0,0,{from:a.id,to:c.id})],poly);assert.deepEqual(ids.sort(),[a.id,st.id].sort());assert.ok(insidePolygon({x:5,y:5},poly));assert.ok(!insidePolygon({x:500,y:5},poly));});
 test('Las guías inteligentes encajan bordes y centros y devuelven las líneas',()=>{const t=[{x:0,y:0,w:200,h:100}];const s=guideSnap({x:203,y:300,w:100,h:50},t,6);assert.equal(s.dx,-3);assert.equal(s.dy,0);assert.ok(s.lines.some(l=>l.x1===200&&l.x2===200));const c=guideSnap({x:52,y:240,w:100,h:40},t,6);assert.equal(c.dx,-2);assert.ok(c.lines.some(l=>l.center));assert.deepEqual(guideSnap({x:500,y:500,w:10,h:10},t,6).lines,[]);});
+import {guideIndex} from '../web/model.js';
+test('guías con índice ordenado: mismo imán que comparar con todos y con varios miles de objetos', () => {
+  const direct=(box,ts,thr)=>{const ax=o=>[o.x,o.x+o.w/2,o.x+o.w],ay=o=>[o.y,o.y+o.h/2,o.y+o.h];let sx=null,sy=null;for(const t of ts)for(let i=0;i<3;i++)for(let j=0;j<3;j++){const dx=ax(t)[j]-ax(box)[i],dy=ay(t)[j]-ay(box)[i];if(Math.abs(dx)<=thr&&(sx===null||Math.abs(dx)<Math.abs(sx)))sx=dx;if(Math.abs(dy)<=thr&&(sy===null||Math.abs(dy)<Math.abs(sy)))sy=dy;}return [Math.abs(sx??0),Math.abs(sy??0)];};
+  let seed=3;const r=n=>{seed=(seed*16807)%2147483647;return Math.floor(seed/2147483647*n);};
+  for(let c=0;c<300;c++){const ts=Array.from({length:r(60)},()=>({x:r(900),y:r(900),w:10+r(200),h:10+r(200)})),box={x:r(900),y:r(900),w:10+r(200),h:10+r(200)},idx=guideIndex(ts),s=guideSnap(box,idx,6);assert.deepEqual([Math.abs(s.dx),Math.abs(s.dy)],direct(box,ts,6));}
+  const many=Array.from({length:6000},(_,i)=>({x:(i%80)*130,y:Math.floor(i/80)*130,w:100,h:80})),idx=guideIndex(many),t0=performance.now();
+  for(let i=0;i<200;i++)guideSnap({x:503+i,y:261,w:100,h:80},idx,6);
+  assert.ok(performance.now()-t0<50,'200 búsquedas entre 6000 objetos en menos de 50 ms');
+  const s=guideSnap({x:262,y:261,w:100,h:80},idx,6);assert.deepEqual([s.dx,s.dy],[-2,-1]);assert.ok(s.lines.length>=2,'dibuja las guías de los objetos alineados');
+});

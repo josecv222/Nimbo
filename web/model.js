@@ -143,10 +143,15 @@ export function lassoPick(items,poly){if(poly.length<3)return [];const xs=poly.m
  for(const o of items)if(o.type==='connector'&&(o.from?ids.has(o.from):o.start&&insidePolygon(o.start,poly))&&(o.to?ids.has(o.to):o.end&&insidePolygon(o.end,poly)))ids.add(o.id);
  return [...ids];}
 // Guías inteligentes (estilo Canva): bordes y centros de la caja que se mueve frente a los de los demás objetos.
+// Índice ordenado de bordes y centros: cada búsqueda es O(log n) en vez de recorrer todos los objetos por movimiento.
+export function guideIndex(targets){const build=axis=>{const n=targets.length*3,vals=new Float64Array(n),idx=new Int32Array(n),order=new Int32Array(n);targets.forEach((t,k)=>{const a=axis?t.y:t.x,s=axis?t.h:t.w;vals[k*3]=a;vals[k*3+1]=a+s/2;vals[k*3+2]=a+s;idx[k*3]=idx[k*3+1]=idx[k*3+2]=k;});for(let i=0;i<n;i++)order[i]=i;order.sort((a,b)=>vals[a]-vals[b]);const v=new Float64Array(n),k=new Int32Array(n);for(let i=0;i<n;i++){v[i]=vals[order[i]];k[i]=idx[order[i]];}return {v,k};};return {targets,x:build(0),y:build(1)};}
+function lowerBound(v,x){let lo=0,hi=v.length;while(lo<hi){const m=(lo+hi)>>1;if(v[m]<x)lo=m+1;else hi=m;}return lo;}
+function nearest(ax,value,threshold){const i=lowerBound(ax.v,value-threshold);let best=null;for(let j=i;j<ax.v.length&&ax.v[j]<=value+threshold;j++){const d=ax.v[j]-value;if(best===null||Math.abs(d)<Math.abs(best))best=d;}return best;}
 export function guideSnap(box,targets,threshold){
- const ax=o=>[o.x,o.x+o.w/2,o.x+o.w],ay=o=>[o.y,o.y+o.h/2,o.y+o.h],bx=ax(box),by=ay(box);let sx=null,sy=null;
- for(const t of targets){const tx=ax(t),ty=ay(t);for(let i=0;i<3;i++)for(let j=0;j<3;j++){const dx=tx[j]-bx[i],dy=ty[j]-by[i];if(Math.abs(dx)<=threshold&&(sx===null||Math.abs(dx)<Math.abs(sx)))sx=dx;if(Math.abs(dy)<=threshold&&(sy===null||Math.abs(dy)<Math.abs(sy)))sy=dy;}}
+ const index=Array.isArray(targets)?guideIndex(targets):targets,list=index.targets,bx=[box.x,box.x+box.w/2,box.x+box.w],by=[box.y,box.y+box.h/2,box.y+box.h];let sx=null,sy=null;
+ for(let i=0;i<3;i++){const dx=nearest(index.x,bx[i],threshold),dy=nearest(index.y,by[i],threshold);if(dx!==null&&(sx===null||Math.abs(dx)<Math.abs(sx)))sx=dx;if(dy!==null&&(sy===null||Math.abs(dy)<Math.abs(sy)))sy=dy;}
  const dx=sx??0,dy=sy??0,m={x:box.x+dx,y:box.y+dy,w:box.w,h:box.h},lines=[];
- if(sx!==null)ax(m).forEach((v,i)=>{let lo=m.y,hi=m.y+m.h,hit=false;for(const t of targets)if(ax(t).some(q=>Math.abs(q-v)<.5)){hit=true;lo=Math.min(lo,t.y);hi=Math.max(hi,t.y+t.h);}if(hit)lines.push({x1:v,y1:lo,x2:v,y2:hi,center:i===1});});
- if(sy!==null)ay(m).forEach((v,i)=>{let lo=m.x,hi=m.x+m.w,hit=false;for(const t of targets)if(ay(t).some(q=>Math.abs(q-v)<.5)){hit=true;lo=Math.min(lo,t.x);hi=Math.max(hi,t.x+t.w);}if(hit)lines.push({x1:lo,y1:v,x2:hi,y2:v,center:i===1});});
+ const span=(ax,v)=>{const out=new Set();for(let j=lowerBound(ax.v,v-.5);j<ax.v.length&&ax.v[j]<v+.5;j++)out.add(ax.k[j]);return out;};
+ if(sx!==null)[m.x,m.x+m.w/2,m.x+m.w].forEach((v,i)=>{const hits=span(index.x,v);if(!hits.size)return;let lo=m.y,hi=m.y+m.h;for(const k of hits){const t=list[k];lo=Math.min(lo,t.y);hi=Math.max(hi,t.y+t.h);}lines.push({x1:v,y1:lo,x2:v,y2:hi,center:i===1});});
+ if(sy!==null)[m.y,m.y+m.h/2,m.y+m.h].forEach((v,i)=>{const hits=span(index.y,v);if(!hits.size)return;let lo=m.x,hi=m.x+m.w;for(const k of hits){const t=list[k];lo=Math.min(lo,t.x);hi=Math.max(hi,t.x+t.w);}lines.push({x1:lo,y1:v,x2:hi,y2:v,center:i===1});});
  return {dx,dy,lines};}
