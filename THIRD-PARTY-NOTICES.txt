@@ -1,0 +1,12 @@
+Nimbo includes Nunito, distributed under the SIL Open Font License 1.1.
+Copyright and complete license: web/fonts/OFL.txt
+Source: https://github.com/google/fonts/tree/main/ofl/nunito
+
+Nimbo uses Microsoft.Web.WebView2 1.0.3856.49 under Microsoft's license.
+The package license is in WebView2-LICENSE.txt alongside this notice.
+Source: https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.3856.49
+The Microsoft Edge WebView2 runtime and .NET runtime are separate components
+installed on the user's computer and governed by their respective licenses.
+
+Other fonts are system fonts and are not distributed with Nimbo.
+The Nimbo application code and icon are distributed under the MIT license.

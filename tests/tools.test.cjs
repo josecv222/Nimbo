@@ -1,0 +1,73 @@
+const {chromium}=require('C:/Users/josel/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+const fs=require('node:fs'),http=require('node:http'),path=require('node:path'),assert=require('node:assert/strict');
+const web=path.resolve(__dirname,'../web');
+// Lazo, paleta del lápiz, reglas (apoyo de objetos, trazo recto, giro, guardado), guías inteligentes,
+// alinear/repartir y tareas en notas (crear, Enter, marcar, quitar, deshacer, reabrir y PNG).
+async function main(){
+ const server=http.createServer((req,res)=>{const file=path.resolve(web,'.'+new URL(req.url,'http://local').pathname);if(!file.startsWith(web+path.sep)||!fs.existsSync(file)){res.writeHead(404).end();return;}res.setHeader('Content-Type',({'.html':'text/html','.js':'application/javascript','.css':'text/css','.svg':'image/svg+xml','.ttf':'font/ttf'})[path.extname(file)]||'application/octet-stream');res.end(fs.readFileSync(file));});await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ const browser=await chromium.launch({channel:'msedge',headless:true}),page=await browser.newPage({viewport:{width:1440,height:900},acceptDownloads:true}),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ const snap=()=>page.evaluate(()=>Nimbo.snapshot()),frame=()=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+ const point=(x,y)=>page.evaluate(([x,y])=>{const c=Nimbo.snapshot().camera,r=document.querySelector('#viewport').getBoundingClientRect();return {x:r.left+c.x+x*c.z,y:r.top+c.y+y*c.z};},[x,y]);
+ const drag=async(from,to,steps=12)=>{const a=await point(...from),b=await point(...to);await page.mouse.move(a.x,a.y);await page.mouse.down();await page.mouse.move(b.x,b.y,{steps});await page.mouse.up();await frame();};
+ const find=async id=>(await snap()).items.find(o=>o.id===id);
+ try{
+  await page.goto(`http://127.0.0.1:${server.address().port}/index.html`);await page.waitForFunction(()=>window.Nimbo);await page.evaluate(()=>Nimbo.qa.newSpace());
+  const ids=await page.evaluate(()=>({a:Nimbo.qa.add('card',0,0,{w:160,h:100}),b:Nimbo.qa.add('card',260,0,{w:160,h:100}),c:Nimbo.qa.add('card',600,0,{w:160,h:100})}));await frame();
+  // Lazo: rodea a y b (no c); Mayús añade c
+  await page.locator('#viewport').focus();await page.keyboard.press('q');assert.equal(await page.locator('[data-tool="lasso"]').getAttribute('aria-pressed'),'true');
+  const loop=async(pts,shift=false)=>{const first=await point(...pts[0]);await page.mouse.move(first.x,first.y);if(shift)await page.keyboard.down('Shift');await page.mouse.down();for(const p of pts.slice(1)){const q=await point(...p);await page.mouse.move(q.x,q.y,{steps:4});}await page.mouse.up();if(shift)await page.keyboard.up('Shift');await frame();};
+  await loop([[-30,-30],[460,-40],[470,150],[-40,160],[-30,-20]]);assert.deepEqual((await page.evaluate(()=>Nimbo.qa.get().selected)).sort(),[ids.a,ids.b].sort(),'el lazo elige a y b');
+  await loop([[560,-30],[800,-30],[800,140],[560,140]],true);assert.equal((await page.evaluate(()=>Nimbo.qa.get().selected)).length,3,'Mayús añade al lazo');
+  // Alinear y repartir con el panel
+  await page.evaluate(([a,b,c])=>{Nimbo.qa.setTool('select');Nimbo.qa.select([a,b,c]);},[ids.a,ids.b,ids.c]);await frame();
+
+  await page.locator('[data-action="align-vcenter"]').click();let s=await snap();assert.ok(new Set(s.items.filter(o=>o.type==='card').map(o=>o.y+o.h/2)).size===1,'centrados verticalmente');
+  await page.locator('[data-action="dist-h"]').click();s=await snap();const cards=s.items.filter(o=>o.type==='card').sort((p,q)=>p.x-q.x);assert.ok(Math.abs((cards[1].x-cards[0].x-cards[0].w)-(cards[2].x-cards[1].x-cards[1].w))<1e-6,'huecos iguales');
+  // Guías inteligentes: b queda 3 px a la derecha de la izquierda de a → se imanta; con Alt no
+  const before=await find(ids.b),target=await find(ids.a);
+  await page.evaluate(()=>Nimbo.qa.select([]));
+  const guideSeen=page.evaluate(()=>new Promise(r=>{const ob=new MutationObserver(()=>{if(document.querySelector('.smart-guide')){ob.disconnect();r(true);}});ob.observe(document.querySelector('#selection'),{childList:true});setTimeout(()=>r(false),4000);}));
+  await drag([before.x+20,before.y+20],[target.x+3+20,before.y+220+20]);let b=await find(ids.b);assert.equal(b.x,target.x,'se alinea con el borde izquierdo de a');assert.ok(await guideSeen,'se dibujó la guía magenta');
+  assert.equal(await page.locator('.smart-guide').count(),0,'las guías desaparecen al soltar');
+  await page.keyboard.down('Alt');await drag([b.x+20,b.y+20],[b.x+20+150+2,b.y+20]);await page.keyboard.up('Alt');b=await find(ids.b);assert.equal(b.x,target.x+152,'Alt mueve sin imán');
+  // Paleta del lápiz
+  await page.keyboard.press('p');await frame();assert.equal(await page.locator('#pen-bar').isVisible(),true,'barra del lápiz visible');assert.ok(await page.locator('#pen-bar [data-pen-color]').count()>=12);
+  await page.locator('#pen-bar [data-pen-color="#e5484d"]').click();assert.equal((await page.evaluate(()=>Nimbo.qa.get().prefs)).penColor,'#e5484d');
+  await page.locator('#viewport').focus();await page.keyboard.press('8');assert.equal((await page.evaluate(()=>Nimbo.qa.get().prefs)).penColor,'#3e63dd','tecla 8 = azul');
+  await page.locator('#pen-bar [data-pen-width="8"]').click();assert.equal((await page.evaluate(()=>Nimbo.qa.get().prefs)).penWidth,8);
+  await page.evaluate(()=>{const i=document.querySelector('#pen-custom');i.value='#123456';i.dispatchEvent(new Event('change',{bubbles:true}));});let prefs=await page.evaluate(()=>Nimbo.qa.get().prefs);assert.equal(prefs.penColor,'#123456');assert.equal(prefs.penRecent[0],'#123456','color propio recordado');assert.ok(await page.locator('#pen-bar [data-pen-color="#123456"]').count());
+  await drag([100,400],[300,470]);s=await snap();let stroke=s.items.filter(o=>o.type==='stroke').at(-1);assert.equal(stroke.color,'#123456');assert.equal(stroke.width,8);
+  // Regla: G + clic coloca una horizontal; un objeto se apoya en su borde; el lápiz traza recto
+  await page.keyboard.press('g');const rp=await point(400,520);await page.mouse.click(rp.x,rp.y);await frame();s=await snap();assert.equal(s.rulers.length,1,'regla colocada');let ruler=s.rulers[0];assert.equal(ruler.angle,0);assert.ok(await page.locator('#ruler-bar').isVisible(),'barra de la regla');assert.match(await page.locator('#inspector').innerText(),/Regla/);
+  const c=await find(ids.c);await page.evaluate(()=>Nimbo.qa.setTool('select'));await drag([c.x+20,c.y+20],[c.x+20,ruler.y-c.h-5+20]);let cc=await find(ids.c);assert.equal(cc.y+cc.h,ruler.y,'la casilla se apoya en el borde de la regla');
+  await page.keyboard.press('p');await drag([ruler.x+40,ruler.y-6],[ruler.x+500,ruler.y-14],20);s=await snap();stroke=s.items.filter(o=>o.type==='stroke').at(-1);const ys=stroke.points.map(p=>stroke.y+p[1]*stroke.h/stroke.baseH);assert.ok(Math.max(...ys)-Math.min(...ys)<.5,'trazo recto sobre la regla');assert.ok(Math.abs(ys[0]-(ruler.y-stroke.width/2))<.5,'apoyado fuera del borde');
+  // Girar a 90° desde la barra, deshacer, mover con flechas y quitar con Supr
+  await page.evaluate(()=>Nimbo.qa.setTool('select'));const body=await point(ruler.x+200,ruler.y+30);await page.mouse.click(body.x,body.y);await frame();await page.locator('#ruler-bar [data-ruler-angle="90"]').click();s=await snap();assert.equal(s.rulers[0].angle,-90);await page.keyboard.press('Control+z');s=await snap();assert.equal(s.rulers[0].angle,0,'deshacer el giro');
+  await drag([ruler.x+300,ruler.y+30],[ruler.x+340,ruler.y+90]);s=await snap();assert.deepEqual([s.rulers[0].x,s.rulers[0].y],[ruler.x+40,ruler.y+60],'arrastrar mueve la regla');
+  // Asa del extremo: girar y estirar (imán a 45°)
+  ruler=s.rulers[0];const end=await point(ruler.x+ruler.length,ruler.y+28),pivot={x:ruler.x,y:ruler.y};await page.mouse.move(end.x,end.y);await page.mouse.down();const to=await point(pivot.x+500*Math.cos(Math.PI/4)+3,pivot.y-500*Math.sin(Math.PI/4));await page.mouse.move(to.x,to.y,{steps:8});await page.mouse.up();s=await snap();assert.equal(s.rulers[0].angle,-45,'imán a 45°');assert.ok(Math.abs(s.rulers[0].length-500)<6);
+  // Guardar y reabrir conserva las reglas
+  await page.evaluate(async()=>{await Nimbo.qa.save();const b=Nimbo.snapshot();await Nimbo.qa.openBoard(b);});s=await snap();assert.equal(s.rulers.length,1,'regla guardada');assert.equal(await page.locator('#rulers .ruler').count(),1);
+  const rb=await point(...(()=>{const r=s.rulers[0],a=r.angle*Math.PI/180;return [r.x+Math.cos(a)*100-Math.sin(a)*28,r.y+Math.sin(a)*100+Math.cos(a)*28];})());await page.mouse.click(rb.x,rb.y);await page.keyboard.press('Delete');s=await snap();assert.equal(s.rulers.length,0,'Supr quita la regla');
+  // Tareas en una nota
+  const nid=await page.evaluate(()=>Nimbo.qa.add('note',700,-120,{w:240,h:150,text:'Compras'}));await page.evaluate(id=>Nimbo.qa.select([id]),nid);await frame();
+  await page.locator('[data-action="task-add"]').click();await page.keyboard.type('Pan');await page.keyboard.press('Enter');await page.keyboard.type('Leche');await page.keyboard.press('Enter');await page.keyboard.type('Café');await page.keyboard.press('Escape');
+  let note=await find(nid);assert.deepEqual(note.tasks.map(t=>t.text),['Pan','Leche','Café']);assert.ok(note.h>=3*30+30+10+40,'la nota crece con las tareas');
+  const check=await point(note.x+22,note.y+note.h-10-30-90+15);await page.mouse.click(check.x,check.y);note=await find(nid);assert.equal(note.tasks[0].done,true,'clic en la casilla marca la tarea');
+  assert.match(await page.locator('#inspector').innerText(),/1 de 3/);
+  const del=await point(note.x+note.w-17,note.y+note.h-10-30-90+45);await page.mouse.move(del.x,del.y);await page.mouse.click(del.x,del.y);note=await find(nid);assert.deepEqual(note.tasks.map(t=>t.text),['Pan','Café'],'× quita la tarea');
+  await page.keyboard.press('Control+z');note=await find(nid);assert.equal(note.tasks.length,3,'deshacer devuelve la tarea');
+  // Clic en el texto de una tarea de la nota ya seleccionada: editar; Retroceso en vacía la quita
+  await page.evaluate(id=>Nimbo.qa.select([id]),nid);await frame();const t3=await point(note.x+80,note.y+note.h-10-30-90+75);await page.mouse.click(t3.x,t3.y);await frame();assert.equal(await page.locator('#text-editor').isVisible(),true);await page.keyboard.press('Control+a');await page.keyboard.press('Backspace');await page.keyboard.press('Backspace');note=await find(nid);assert.deepEqual(note.tasks.map(t=>t.text),['Pan','Leche']);await page.keyboard.press('Escape');
+  await page.evaluate(async()=>{await Nimbo.qa.save();await Nimbo.qa.openBoard(Nimbo.snapshot());});note=await find(nid);assert.deepEqual(note.tasks,[{text:'Pan',done:true},{text:'Leche',done:false}],'tareas guardadas');
+  const [download]=await Promise.all([page.waitForEvent('download'),page.evaluate(()=>Nimbo.qa.exportFile('png'))]);assert.ok((await download.path())&&fs.statSync(await download.path()).size>1000,'PNG exportado');
+  // Escribir en objetos existentes: doble clic (la captura del puntero no debe ocultar el objeto), clic sobre lo ya seleccionado y Enter
+  for(const type of ['card','note','text','rect']){const id=await page.evaluate(t=>Nimbo.qa.add(t,-300,600,{w:180,h:110,text:'Base'}),type);await page.evaluate(()=>{Nimbo.qa.select([]);Nimbo.qa.setTool('select');Nimbo.qa.fit();});await frame();const o=await find(id),c=await point(o.x+o.w/2,o.y+o.h/2);
+   await page.mouse.dblclick(c.x,c.y);await frame();assert.equal(await page.locator('#text-editor').isVisible(),true,`doble clic abre el editor (${type})`);await page.keyboard.type(' uno');await page.keyboard.press('Escape');assert.equal((await find(id)).text,'Base uno',`doble clic conserva el texto y escribe al final (${type})`);
+   await page.mouse.click(c.x,c.y);await page.waitForTimeout(600);await page.mouse.click(c.x,c.y);await frame();assert.equal(await page.locator('#text-editor').isVisible(),true,`clic sobre lo seleccionado edita (${type})`);await page.keyboard.press('Escape');
+   await page.mouse.click(c.x,c.y);await page.keyboard.press('Enter');await page.keyboard.press('End');await page.keyboard.type(' dos');await page.keyboard.press('Escape');assert.match((await find(id)).text,/dos$/,`Enter edita (${type})`);await page.evaluate(()=>Nimbo.qa.select([]));}
+  assert.deepEqual(errors,[]);
+  console.log('HERRAMIENTAS OK: lazo (y Mayús), alinear/repartir, guías inteligentes con imán y Alt libre, paleta del lápiz (clic, teclas, color propio, grosor), regla (colocar, apoyar objetos, trazo recto, girar, deshacer, mover, asa con imán, guardar, quitar) y tareas en notas (crear, Enter, marcar, quitar, deshacer, editar, reabrir, PNG) y escritura en objetos (doble clic, clic sobre lo seleccionado, Enter).');
+ }finally{await browser.close();server.close();}
+}
+main().catch(e=>{console.error(e);process.exit(1);});

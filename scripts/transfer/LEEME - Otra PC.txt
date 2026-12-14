@@ -1,0 +1,70 @@
+NIMBO 1.3 · DALE ESPACIO A TUS IDEAS
+Paquete completo para Windows 10/11 de 64 bits (x64).
+
+PRIMER INICIO EN OTRA PC
+1. Copia el ZIP y extrae TODO su contenido. Guarda la carpeta Nimbo en
+   Documentos o el Escritorio de esa PC, en una ubicación donde puedas escribir.
+   No abras la aplicación dentro del ZIP ni copies solo Nimbo.exe.
+2. Abre "Preparar Nimbo.cmd" y pulsa "1. Preparar Nimbo".
+   Comprueba WebView2, instala el componente incluido si falta y crea el
+   acceso directo Nimbo en el Escritorio. No hace falta instalar .NET:
+   esta edición ya lo lleva dentro del ejecutable.
+3. Si usarás la Wacom, pulsa "2. Instalar Wacom" y sigue el instalador oficial.
+   Puede pedir permiso de administrador. Reinicia si el instalador lo indica.
+4. Abre el acceso directo Nimbo o "Abrir Nimbo.cmd".
+   La preparación y el trabajo con el pizarrón pueden hacerse sin Internet.
+
+WACOM INTUOS S CTL-4100
+El paquete incluye el controlador oficial Wacom 6.4.14-1 para Windows.
+Conecta la tableta por USB. En Wacom Center abre los ajustes del lápiz y
+activa "Usar Windows Ink". Si lo configuras por aplicación, agrega:
+   Nimbo\Aplicacion\Nimbo.exe
+En Nimbo abre "Configurar lápiz", actualiza la detección y usa el área de
+prueba: comprueba que indique "Lápiz" y que la presión cambie al apretar.
+Puedes ajustar la sensibilidad y elegir qué hace el botón lateral:
+mover el lienzo, borrar o abrir el menú contextual.
+Una tableta detectada por USB no confirma que esté enviando presión.
+La prueba física de presión y botones debe realizarse en esa PC con su
+controlador instalado; aún no se ha validado con trazos físicos del usuario.
+Si ya tienes un controlador Wacom vigente y funcionando, puedes omitir
+su instalación y probar directamente dentro de Nimbo.
+
+TUS FUNCIONES
+Pizarrón blanco o negro, temas, biblioteca de espacios, casillas, notas con
+doblez, texto libre, figuras, trazos con lápiz o mouse, imágenes pegadas,
+conectores acoplables a cuatro lados, colores, tipografías, deshacer/rehacer,
+copiar/pegar/eliminar, paneles ocultables, guardado y exportación PNG/.nimbo.
+Nunito viaja incluida. Las otras tipografías utilizan las fuentes del sistema.
+
+LLEVAR TUS TABLEROS
+Este paquete inicia con una biblioteca nueva y no incluye tus tableros
+personales. Para llevar uno, en la PC original usa "Guardar como" para
+crear su archivo .nimbo. Copia ese archivo y usa "Abrir" en la nueva PC.
+El .nimbo conserva imágenes, texto, trazos, conexiones y formato editable.
+Para llevar toda la biblioteca: cierra Nimbo en ambas PCs, copia la carpeta
+Aplicacion\Datos de la PC original y pégala en Aplicacion en la nueva PC.
+Si allí ya tienes tableros, haz una copia de respaldo antes de reemplazarla.
+Las ubicaciones externas de "Guardar como" pueden cambiar entre equipos:
+abre el tablero y elige una ubicación nueva si se muestra un aviso de guardado.
+
+GUARDADO Y CAMBIOS DE CARPETA
+Tu biblioteca se guarda en Aplicacion\Datos y la interfaz en WebViewProfile.
+Cierra Nimbo antes de mover su carpeta. Si la mueves después de preparar,
+vuelve a ejecutar Preparar Nimbo para actualizar el acceso del Escritorio.
+Conserva una copia de tus archivos .nimbo en otra unidad cuando lo necesites.
+Para retirar Nimbo, respalda tus tableros y elimina su carpeta y acceso directo.
+WebView2 y Wacom son componentes compartidos que se administran en Windows.
+
+COMPONENTES INCLUIDOS
+- Nimbo 1.3.0 con .NET 10.0.10 integrado.
+- Microsoft Edge WebView2: instalador completo oficial x64, sin descarga adicional.
+- Wacom 6.4.14-1: instalador completo oficial, opcional.
+- Fuente Nunito, icono y licencias.
+Los instaladores Microsoft y Wacom se comprobaron con firma válida al crear
+el paquete. Contenido-SHA256.json registra los archivos de esta entrega.
+Nimbo es una aplicación propia y su ejecutable aún no tiene firma comercial.
+
+AYUDA OFICIAL
+WebView2: https://learn.microsoft.com/microsoft-edge/webview2/concepts/distribution
+Wacom: https://support.wacom.com/hc/en-us/articles/11402139184279
+Controladores: https://www.wacom.com/en-us/support/product-support/drivers
