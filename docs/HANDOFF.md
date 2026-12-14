@@ -30,6 +30,10 @@ Validación actual: 9 tests modelo, sintaxis de 17 JS/3 PowerShell/5 Python, nav
 
 **2026-12-14 · 1.8.2:** grupo del lazo y de la selección múltiple. Tiene un marco discontinuo con la etiqueta «N objetos» (`groupBox`/`inGroup`), y arrastrar desde un hueco dentro del marco mueve el grupo en Seleccionar y en Lazo. Cambiar entre Seleccionar y Lazo conserva la selección. Menú contextual nuevo: cabecera, fila de alinear/repartir, Copiar, Duplicar, Pegar, frente/fondo, Bloquear/Desbloquear, Encuadrar (`fit(bounds)`), regla y Eliminar N; sin selección ofrece Seleccionar todo y Ver todo el lienzo. Cubierto en `tests/tools.test.cjs`.
 
+**2026-12-14 · 1.8.3:** listas. Las celdas que no caben terminan en «…» (`fitText` en `render.js` mide con canvas y el texto completo va en `<title>`). El clic derecho sobre una lista muestra primero su sección: insertar fila debajo, insertar columna a la derecha y eliminar la fila o columna bajo el cursor (`menuList`), todo con deshacer. Revisado con ratón real: crear, Enter/Tab, doble clic en celda/título/cabecera, Enter con la lista seleccionada, zoom, redimensionar, mover con lazo y reabrir. Cubierto en `tests/tools.test.cjs`.
+
+**2026-12-14 · 1.9.0:** barra superior y paneles. Guardar y «Guardar como…» quedan en un grupo discreto `.file-group` (archivo editable .nimbo). «Exportar» pasa a ser el botón principal `.export-btn` y solo produce imágenes: el diálogo ya no ofrece .nimbo, que duplicaba Guardar como, y añade elegir todo el lienzo o la selección y calidad 1×/2×/3× (`exportPlan`, `pngExport(bounds,scale,silent,only)`, límite de 32 Mpx). Los botones de panel son un círculo de 28 px junto al panel; con el panel oculto muestran una píldora con el icono del panel (lápiz o paleta) y un chevron (`panels.js`). Cubierto en `tests/tools.test.cjs`.
+
 ## Localizar la tarea sin historial
 
 | Si necesitas… | Lee/toca primero |

@@ -187,3 +187,60 @@ body{color:var(--text)}.dark-ui{--accent:inherit;--accent-soft:inherit}
 .context-menu .menu-row .menu-icon svg{color:var(--text)}
 .context-menu .menu-sep{height:1px;margin:4px 8px;background:var(--line)}
 .context-menu .danger{margin-top:0}
+
+/* 1.9 · barra superior: Archivo (guardar) frente a Exportar (compartir) */
+.file-group{display:inline-flex;align-items:center;gap:2px;height:38px;padding:3px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--panel) 90%,var(--text) 3%)}
+.file-group button{display:inline-flex;align-items:center;justify-content:center;height:30px;border-radius:9px;color:var(--muted);transition:background .16s,color .16s,transform .22s var(--spring)}
+.file-group button:hover{background:var(--accent-soft);color:var(--accent)}
+.file-group button:active{transform:scale(.94)}
+.file-group svg{width:17px;height:17px}
+.file-save{width:32px}
+.file-sep{width:1px;height:18px;background:var(--line)}
+.file-btn{gap:7px;padding:0 11px 0 9px;font-size:13.5px;font-weight:750;color:var(--text)!important}
+.file-btn svg{color:var(--muted)}
+.file-btn:hover svg{color:var(--accent)}
+.export-btn{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 17px 0 14px;border:0;border-radius:12px;font-size:14px;font-weight:800;letter-spacing:.01em;color:#fff;background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 70%,#e27fae));box-shadow:inset 0 1px 0 #ffffff40,0 6px 16px color-mix(in srgb,var(--accent) 30%,transparent);transition:transform .22s var(--spring),box-shadow .2s,filter .2s}
+.export-btn svg{width:18px;height:18px}
+.export-btn:hover{transform:translateY(-1px);filter:saturate(1.08) brightness(1.03);box-shadow:inset 0 1px 0 #ffffff50,0 10px 24px color-mix(in srgb,var(--accent) 38%,transparent)}
+.export-btn:active{transform:scale(.96)}
+.export-btn:focus-visible,.file-group button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.dark-ui .export-btn{color:#1d1729;box-shadow:inset 0 1px 0 #ffffff55,0 6px 18px #00000040}
+@media(max-width:1150px){.file-btn span,.export-btn span{display:none}.file-btn{padding:0 8px}.export-btn{width:40px;padding:0;justify-content:center}}
+
+/* 1.9 · botones para mostrar/ocultar paneles */
+.panel-toggle{display:flex;align-items:center;justify-content:center;gap:5px;width:28px;height:28px;padding:0;border-radius:50%;border:1px solid color-mix(in srgb,var(--line) 85%,transparent);background:color-mix(in srgb,var(--panel) 93%,transparent);backdrop-filter:blur(12px) saturate(1.4);-webkit-backdrop-filter:blur(12px) saturate(1.4);color:var(--muted);box-shadow:0 2px 10px #1d17290f,0 1px 2px #1d17290d;transition:background .16s,color .16s,transform .24s var(--spring),box-shadow .2s,width .24s var(--spring),border-radius .24s}
+.panel-toggle:hover{background:var(--accent-soft);color:var(--accent);transform:scale(1.08);box-shadow:0 4px 14px color-mix(in srgb,var(--accent) 22%,transparent)}
+.panel-toggle:active{transform:scale(.92)}
+.panel-toggle .pt-icon{display:none}
+.panel-toggle .pt-chev,.panel-toggle .pt-icon{display:grid;place-items:center}
+.panel-toggle .pt-icon{display:none}
+.panel-toggle svg{width:14px;height:14px;transform:none!important}
+.panel-toggle .pt-chev svg{transition:transform .28s var(--spring)}
+.tools-toggle{left:calc(var(--dock-x) + 44px + 2*var(--dock-pad) + 8px);top:calc(var(--dock-y) + 12px)}
+.tools-toggle .pt-chev svg{transform:rotate(180deg)!important}
+.inspector-toggle{right:calc(var(--insp-x) + var(--insp-w) + 8px);top:calc(var(--insp-y) + 12px)}
+.tools-hidden .tools-toggle,.inspector-hidden .inspector-toggle{width:auto;height:40px;padding:0 11px;border-radius:14px;box-shadow:var(--shadow)}
+.tools-hidden .tools-toggle{left:var(--dock-x);top:var(--dock-y)}
+.inspector-hidden .inspector-toggle{right:var(--insp-x);top:var(--insp-y);flex-direction:row-reverse}
+.tools-hidden .tools-toggle .pt-icon,.inspector-hidden .inspector-toggle .pt-icon{display:grid;color:var(--text)}
+.tools-hidden .tools-toggle .pt-icon svg,.inspector-hidden .inspector-toggle .pt-icon svg{width:18px;height:18px}
+.tools-hidden .tools-toggle .pt-chev svg{transform:none!important}
+.inspector-hidden .inspector-toggle .pt-chev svg{transform:rotate(180deg)!important}
+.tools-hidden .tools-toggle:hover,.inspector-hidden .inspector-toggle:hover{transform:translateY(-1px)}
+
+/* 1.9 · diálogo de exportar */
+.export-seg{margin-bottom:16px}
+.export-seg button svg{width:17px;height:17px}
+.export-seg button:disabled{opacity:.45;cursor:default}
+.export-quality button{flex-direction:column;gap:1px;padding:8px 6px;line-height:1.15}
+.export-quality small{font-size:11px;font-weight:700;opacity:.6}
+.export-summary{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--accent-soft) 70%,transparent);border:1px solid color-mix(in srgb,var(--accent) 18%,transparent)}
+.export-summary>svg{width:22px;height:22px;color:var(--accent);flex-shrink:0}
+.export-summary div{display:flex;flex-direction:column;gap:2px;font-size:14px}
+.export-summary small{font-size:12px;color:var(--muted)}
+.export-summary .dialog-actions{margin:0}
+#dialog [data-export="png"]{gap:9px}
+#dialog [data-export="png"] svg{width:18px;height:18px}
+.export-foot{margin:16px 0 0;font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.export-foot .text-btn{padding:2px 4px;font-size:12.5px;margin:0}
+.export-foot kbd{font-size:11px;padding:1px 6px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--muted)}

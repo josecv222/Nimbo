@@ -1,16 +1,23 @@
-# Nimbo 1.8.2
+# Nimbo 1.9.0
 
 **Dale espacio a tus ideas.** Pizarra creativa infinita y local para Windows: casillas, notas adhesivas con tareas, listas, conectores, escritura a mano con presión (Wacom), reglas, lazo, guías de alineación e imágenes. En español, sin cuentas, sin nube y sin conexión a internet: tus tableros se quedan en tu PC.
 
 ## Descargar e instalar
 
-1. Descarga **Nimbo-1.8.2-Windows.zip** desde [Releases](https://github.com/josecv222/Nimbo/releases/latest).
+1. Descarga **Nimbo-1.9.0-Windows.zip** desde [Releases](https://github.com/josecv222/Nimbo/releases/latest).
 2. Descomprime todo el ZIP y haz doble clic en **Instalar Nimbo.cmd**.
 3. Nimbo se abre y queda en el menú Inicio y en el escritorio (también lo encuentran la búsqueda de Windows, Flow Launcher y PowerToys Run).
 
 No necesita permisos de administrador: se instala en `%LOCALAPPDATA%\Programs\Nimbo` y guarda los tableros en `%LOCALAPPDATA%\NimboPortable\Datos`. Para actualizar, instala la versión nueva encima: tus tableros se conservan.
 
 **Requisitos:** Windows 10/11 de 64 bits, [.NET 10 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/10.0) y Microsoft Edge WebView2 (incluido en Windows 11). Si falta alguno, el instalador lo indica y abre la página oficial. El instalador no está firmado: si aparece «Windows protegió su PC», pulsa «Más información» → «Ejecutar de todas formas».
+
+## Novedades de 1.9
+
+- **Barra superior renovada:** Guardar y «Guardar como…» juntos para el archivo editable; **Exportar** como botón principal solo para imágenes.
+- **Exportar imagen:** todo el lienzo o solo la selección, calidad 1×/2×/3× y tamaño final visible antes de exportar.
+- **Listas:** textos largos con «…» y clic derecho para insertar o quitar filas y columnas.
+- **Paneles:** botones nuevos para mostrar u ocultar herramientas y propiedades.
 
 ## Novedades de 1.8
 
