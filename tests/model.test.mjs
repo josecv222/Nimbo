@@ -53,3 +53,21 @@ test('conexiones en codo: rodean las casillas en los casos difíciles y la etiqu
   const c=item('connector',0,0,{from:x.id,to:y.id,fromSide:'auto',toSide:'auto',routing:'curve'});const p=connection(c,board.items);
   assert.deepEqual([p.start.x,p.end.x],[200,500],'curva automática sale y entra por los lados que se miran');assert.ok(Math.abs(p.mid.x-350)<1&&p.length>=300);
 });
+
+import {TEXT_ROLES,roleStyle} from '../web/model.js';
+test('jerarquía de texto: estilos por tablero validados y campos opcionales que respetan el formato 1', () => {
+  const b=newBoard('t');const o=item('text',0,0,{text:'Hola',role:'title',autoW:true,size:40,bold:true});b.items.push(o);b.textStyles={title:{size:52,bold:true},body:{size:999},bogus:{size:20}};
+  const v=validate(JSON.parse(JSON.stringify(b)));assert.equal(v.version,1);assert.deepEqual(v.textStyles,{title:{size:52,bold:true}});assert.equal(v.items[0].role,'title');assert.equal(v.items[0].autoW,true);
+  const bad=JSON.parse(JSON.stringify(b));bad.items[0].role='<x>';bad.items[0].autoW='si';const w=validate(bad);assert.equal(w.items[0].role,undefined);assert.equal(w.items[0].autoW,undefined);
+  assert.deepEqual(roleStyle(v,'title'),{size:52,bold:true});assert.deepEqual(roleStyle(v,'body'),{size:TEXT_ROLES.body.size,bold:false});assert.equal(roleStyle(v,'x'),null);
+  const plain=newBoard('p');assert.equal(validate(JSON.parse(JSON.stringify(plain))).textStyles,undefined,'sin estilos propios no se añade nada');
+});
+
+import {paragraphs,cleanParas,hasParas} from '../web/model.js';
+test('párrafos con estilo: se alinean con las líneas, se limpian y se validan', () => {
+  const b=newBoard('p');b.textStyles={title:{size:50,bold:true}};const o=item('text',0,0,{text:'Uno\nDos\nTres',paras:['title','','caption']});
+  assert.deepEqual(paragraphs(o,b).map(p=>[p.text,p.size,p.bold]),[['Uno',50,true],['Dos',20,false],['Tres',15,false]]);
+  const x={text:'a\nb',paras:['title','x','body']};cleanParas(x);assert.deepEqual(x.paras,['title','']);const y={text:'a',paras:['','']};cleanParas(y);assert.equal(y.paras,undefined);
+  b.items.push(o);const v=validate(JSON.parse(JSON.stringify(b)));assert.deepEqual(v.items[0].paras,['title','','caption']);assert.ok(hasParas(v.items[0]));
+  const bad=JSON.parse(JSON.stringify(b));bad.items[0].paras=[{evil:1},'<b>','subtitle'];assert.deepEqual(validate(bad).items[0].paras,['','','subtitle']);
+});

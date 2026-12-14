@@ -1,4 +1,6 @@
-import {connection,inkOutline,fonts,LIST,listColumns,TASK,taskTop,RULER} from './model.js';
+import {connection,inkOutline,fonts,LIST,listColumns,TASK,taskTop,RULER,hasParas,paragraphs} from './model.js';
+// Texto con párrafos de distinto estilo (título, cuerpo…): un bloque por línea.
+export function parasHtml(o,board){return `<div class="paras">${paragraphs(o,board).map(p=>`<div style="font-size:${p.size}px;font-weight:${p.bold?800:500}">${p.text?esc(p.text):'<br/>'}</div>`).join('')}</div>`;}
 export const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function colors(board){return board.background==='black'?{ink:'#eeedf6',paper:'#262830',border:'#505361',bg:'#18191f'}:{ink:'#363342',paper:'#ffffff',border:'#d5cee2',bg:'#ffffff'};}
 export const resolve=(v,auto)=>v==='auto'?auto:v==='none'?'none':v;
@@ -33,7 +35,7 @@ export function objectMarkup(o,board,exporting=false,lookup=board.items){
   if(o.type==='list')content=listMarkup(o,board,{fill,ink,stroke},exporting);
   if(o.type==='text'&&!exporting)content=`<rect class="free-text-hit" width="${w}" height="${h}" fill="transparent"/>`;
   const tasks=o.type==='note'&&o.tasks?.length,textH=tasks?Math.max(1,taskTop(o)):h;if(tasks)content+=noteTasks(o,ink,fill==='none'?colors(board).paper:fill,exporting);
-  if(o.type!=='list'&&(o.text||!exporting)){const placeholder=o.type==='text'?'Escribe aquí…':o.type==='note'?tasks?'Título de la nota…':'Una idea al vuelo…':o.type==='card'?'Dale forma a tu idea…':'Doble clic para escribir';const actual=o.text||placeholder;content+=`<foreignObject width="${w}" height="${textH}" pointer-events="none"><div xmlns="http://www.w3.org/1999/xhtml" class="object-text ${o.type}${o.text?'':' placeholder'}" style="color:${ink};font-family:'${esc(o.font)}',sans-serif;font-size:${o.size}px;font-weight:${o.bold?800:500};text-align:${o.align}">${esc(actual)}</div></foreignObject>`;}
+  if(o.type!=='list'&&(o.text||!exporting)){const placeholder=o.type==='text'?'Escribe aquí…':o.type==='note'?tasks?'Título de la nota…':'Una idea al vuelo…':o.type==='card'?'Dale forma a tu idea…':'Doble clic para escribir';const actual=o.text||placeholder;content+=`<foreignObject width="${w}" height="${textH}" pointer-events="none"><div xmlns="http://www.w3.org/1999/xhtml" class="object-text ${o.type}${o.text?'':' placeholder'}" style="color:${ink};font-family:'${esc(o.font)}',sans-serif;font-size:${o.size}px;font-weight:${o.bold?800:500};text-align:${o.align}">${o.text&&hasParas(o)?parasHtml(o,board):esc(actual)}</div></foreignObject>`;}
  }
  return `<g data-id="${esc(o.id)}" class="object-group${o.locked?' locked':''}" transform="translate(${o.x} ${o.y})">${content}</g>`;
 }

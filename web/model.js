@@ -9,6 +9,13 @@ export const gridSizes=[16,24,40];
 export const connectable=o=>o&&!['connector','stroke','line','arrow'].includes(o.type);
 export const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 export const copy=v=>structuredClone(v);
+// Jerarquía de texto: estilos con nombre; cada tablero puede cambiar su tamaño y negrita (board.textStyles, opcional).
+export const TEXT_ROLES={title:{name:'Título',size:40,bold:true},subtitle:{name:'Subtítulo',size:28,bold:true},body:{name:'Cuerpo',size:20,bold:false},caption:{name:'Pie',size:15,bold:false}};
+export function roleStyle(board,role){const base=TEXT_ROLES[role];if(!base)return null;const own=board?.textStyles?.[role]||{};return {size:Number.isFinite(own.size)?own.size:base.size,bold:typeof own.bold==='boolean'?own.bold:base.bold};}
+// Párrafos con estilo propio dentro de un mismo texto: o.paras[i] es el estilo de la línea i ('' = el del objeto).
+export function hasParas(o){return Array.isArray(o.paras)&&o.paras.some(r=>TEXT_ROLES[r]);}
+export function paragraphs(o,board){const lines=String(o.text||'').split('\n');return lines.map((text,i)=>{const r=hasParas(o)&&TEXT_ROLES[o.paras[i]]?o.paras[i]:'',s=r?roleStyle(board,r):{size:o.size,bold:o.bold};return {text,role:r,size:s.size,bold:s.bold};});}
+export function cleanParas(o){if(!Array.isArray(o.paras)){delete o.paras;return;}const n=String(o.text||'').split('\n').length,p=o.paras.slice(0,n).map(r=>TEXT_ROLES[r]?r:'');while(p.length<n)p.push('');if(p.some(Boolean))o.paras=p;else delete o.paras;}
 export function newBoard(title='Sin título'){return {format:'nimbo',version:1,id:uid(),title,modifiedAt:new Date().toISOString(),background:'white',grid:true,pattern:'dots',gridSize:24,camera:{x:180,y:150,z:1},items:[],rulers:[]};}
 export function item(type,x,y,style={}){const list=type==='list'?{w:520,text:'Lista',cols:['Título','Descripción','Estado'],rows:[0,1,2].map(()=>({cells:['','',''],done:false})),check:true}:{};const o={id:uid(),type,x,y,w:type==='text'?260:240,h:type==='text'?80:140,text:'',font:'Nunito',size:20,color:'auto',fill:type==='note'?'#fff0b5':'auto',stroke:'auto',width:2,bold:false,align:'left',locked:false,...list,...style};if(type==='list')o.h=listHeight(o);if(type==='connector'){o.routing=routes.includes(o.routing)?o.routing:o.curve===false?'straight':'curve';o.curve=o.routing==='curve';o.dash=dashes.includes(o.dash)?o.dash:'solid';o.startArrow=!!o.startArrow;}return o;}
 // Lista (tabla): título, encabezados y filas con casilla opcional. El alto se deriva de las filas.
@@ -31,7 +38,7 @@ export function validate(input){
   if(![a.x,a.y].every(v=>finite(v,-1e7,1e7))||![a.w,a.h].every(v=>finite(v,1,1e6)))throw Error('Las dimensiones de un objeto son inválidas.');
   ids.add(a.id);const o=item(a.type,a.x,a.y,{id:a.id,w:a.w,h:a.h});
   for(const k of ['color','fill','stroke'])if(color(a[k]))o[k]=a[k];
-  o.text=String(a.text||'').slice(0,100000);o.font=fonts.includes(a.font)?a.font:'Nunito';o.size=finite(a.size,8,160)?a.size:20;o.width=finite(a.width,.5,40)?a.width:2;o.bold=!!a.bold;o.locked=!!a.locked;o.align=['left','center','right'].includes(a.align)?a.align:'left';
+  o.text=String(a.text||'').slice(0,100000);o.font=fonts.includes(a.font)?a.font:'Nunito';o.size=finite(a.size,8,160)?a.size:20;o.width=finite(a.width,.5,40)?a.width:2;o.bold=!!a.bold;o.locked=!!a.locked;o.align=['left','center','right'].includes(a.align)?a.align:'left';if(TEXT_ROLES[a.role]&&['card','note','text','rect','ellipse','diamond'].includes(a.type))o.role=a.role;if(a.type==='text'&&a.autoW===true)o.autoW=true;if(Array.isArray(a.paras)&&a.paras.length<=100001&&['card','note','text','rect','ellipse','diamond'].includes(a.type)){o.paras=a.paras.map(r=>typeof r==='string'?r:'');cleanParas(o);}
   if(['stroke','line','arrow'].includes(a.type)){
    if(!Array.isArray(a.points)||!a.points.length||a.type!=='stroke'&&a.points.length!==2||a.points.length>100000||!a.points.every(p=>Array.isArray(p)&&p.length===3&&finite(p[0],-1e7,1e7)&&finite(p[1],-1e7,1e7)&&finite(p[2],0,1)))throw Error('El trazo contiene puntos inválidos.');
    o.points=a.points.map(p=>[...p]);o.baseW=finite(a.baseW,1,1e6)?a.baseW:a.w;o.baseH=finite(a.baseH,1,1e6)?a.baseH:a.h;o.pressure=a.pressure!==false;
@@ -53,7 +60,7 @@ export function validate(input){
   }
   out.items.push(o);
  }
- out.rulers=validRulers(input.rulers);
+ out.rulers=validRulers(input.rulers);if(input.textStyles&&typeof input.textStyles==='object'){const ts={};for(const r of Object.keys(TEXT_ROLES)){const s=input.textStyles[r];if(s&&finite(s.size,8,160))ts[r]={size:s.size,bold:!!s.bold};}if(Object.keys(ts).length)out.textStyles=ts;}
  const byId=new Map(out.items.map(o=>[o.id,o]));
  for(const a of out.items.filter(o=>o.type==='connector'))if(a.from&&a.from===a.to||a.from&&!ids.has(a.from)||a.to&&!ids.has(a.to)||!a.from&&!a.start||!a.to&&!a.end||[a.from,a.to].some(id=>id&&!connectable(byId.get(id))))throw Error('Hay una conexión sin casillas válidas.');
  return out;

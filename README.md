@@ -1,10 +1,10 @@
-# Nimbo 1.9.3
+# Nimbo 1.11.0
 
 **Dale espacio a tus ideas.** Pizarra creativa infinita y local para Windows: casillas, notas adhesivas con tareas, listas, conectores, escritura a mano con presión (Wacom), reglas, lazo, guías de alineación e imágenes. En español, sin cuentas, sin nube y sin conexión a internet: tus tableros se quedan en tu PC.
 
 ## Descargar e instalar
 
-1. Descarga **Nimbo-1.9.3-Windows.zip** desde [Releases](https://github.com/josecv222/Nimbo/releases/latest).
+1. Descarga **Nimbo-1.11.0-Windows.zip** desde [Releases](https://github.com/josecv222/Nimbo/releases/latest).
 2. Descomprime todo el ZIP y haz doble clic en **Instalar Nimbo.cmd**.
 3. Nimbo se abre y queda en el menú Inicio y en el escritorio (también lo encuentran la búsqueda de Windows, Flow Launcher y PowerToys Run).
 
@@ -14,6 +14,8 @@ No necesita permisos de administrador: se instala en `%LOCALAPPDATA%\Programs\Ni
 
 ## Novedades de 1.9
 
+- **1.11 · Estilo por párrafo:** selecciona una parte del texto y pulsa Título, Subtítulo, Cuerpo o Pie: esa parte toma el estilo, y lo ves igual mientras escribes.
+- **1.10 · Textos que crecen y jerarquía:** el cuadro de texto nace pequeño y se ensancha al escribir hasta un ancho prudente; estilos Título, Subtítulo, Cuerpo y Pie con tamaños editables por tablero.
 - **1.9.3 · Conectores y flechas:** las líneas en codo rodean las casillas, la etiqueta se escribe directamente sobre la línea (doble clic) y se ajusta al texto, y conectar desde el interior elige solo el lado que mira al destino.
 - **1.9.2 · Más pulido y rápido:** botones de la barra superior con la misma altura y Exportar legible en modo oscuro; guías de alineación más rápidas en tableros grandes.
 - **1.9.1 · Notas y textos:** las cajas se ajustan al texto también al acortarlo, los cuadros de texto vacíos desaparecen solos y los objetos pequeños se pueden editar con poco zoom.
