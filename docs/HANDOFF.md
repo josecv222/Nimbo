@@ -28,6 +28,8 @@ Validación actual: 9 tests modelo, sintaxis de 17 JS/3 PowerShell/5 Python, nav
 
 **2026-12-14 · GitHub:** repositorio público https://github.com/josecv222/Nimbo (rama main, autorizado por el usuario) con Release v1.8.1 (`Nimbo-1.8.1-Windows.zip`, generado con `scripts/empaquetar-release.ps1`; instalador en `scripts/release`). Git se usa con `-c safe.directory=*` porque la carpeta pertenece a otro SID; la identidad local es la dirección noreply de GitHub. No se cambió la configuración global de Git.
 
+**2026-12-14 · 1.8.2:** grupo del lazo y de la selección múltiple. Tiene un marco discontinuo con la etiqueta «N objetos» (`groupBox`/`inGroup`), y arrastrar desde un hueco dentro del marco mueve el grupo en Seleccionar y en Lazo. Cambiar entre Seleccionar y Lazo conserva la selección. Menú contextual nuevo: cabecera, fila de alinear/repartir, Copiar, Duplicar, Pegar, frente/fondo, Bloquear/Desbloquear, Encuadrar (`fit(bounds)`), regla y Eliminar N; sin selección ofrece Seleccionar todo y Ver todo el lienzo. Cubierto en `tests/tools.test.cjs`.
+
 ## Localizar la tarea sin historial
 
 | Si necesitas… | Lee/toca primero |

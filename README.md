@@ -1,10 +1,10 @@
-# Nimbo 1.8.1
+# Nimbo 1.8.2
 
 **Dale espacio a tus ideas.** Pizarra creativa infinita y local para Windows: casillas, notas adhesivas con tareas, listas, conectores, escritura a mano con presión (Wacom), reglas, lazo, guías de alineación e imágenes. En español, sin cuentas, sin nube y sin conexión a internet: tus tableros se quedan en tu PC.
 
 ## Descargar e instalar
 
-1. Descarga **Nimbo-1.8.1-Windows.zip** desde [Releases](https://github.com/josecv222/Nimbo/releases/latest).
+1. Descarga **Nimbo-1.8.2-Windows.zip** desde [Releases](https://github.com/josecv222/Nimbo/releases/latest).
 2. Descomprime todo el ZIP y haz doble clic en **Instalar Nimbo.cmd**.
 3. Nimbo se abre y queda en el menú Inicio y en el escritorio (también lo encuentran la búsqueda de Windows, Flow Launcher y PowerToys Run).
 
@@ -19,6 +19,7 @@ No necesita permisos de administrador: se instala en `%LOCALAPPDATA%\Programs\Ni
 - **Tareas en notas adhesivas:** casillas, progreso, Enter para la siguiente y deshacer.
 - **Reglas físicas (G):** apoya objetos en línea recta, traza recto con el lápiz, gira con imán a 15°/45°/90° y se guardan con el tablero.
 - **Guías inteligentes:** líneas al alinear bordes y centros, como en Canva; Alt para mover libre. Alinear y repartir varios objetos.
+- **Grupos (1.8.2):** marco «N objetos» que se arrastra desde cualquier punto; clic derecho para alinear, repartir, duplicar, ordenar, bloquear, encuadrar o eliminar el grupo.
 - **Escritura:** doble clic, clic sobre lo seleccionado o Enter/F2 para escribir en casillas, notas, textos, figuras y listas.
 
 ## Desde el código fuente
