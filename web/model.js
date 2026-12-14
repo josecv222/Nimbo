@@ -73,26 +73,42 @@ export function portPoint(o,side,offset=.5){const t=clamp(offset,0,1),cx=o.x+o.w
 export function nearestSide(o,p){return sides.map(side=>({side,point:portPoint(o,side)})).sort((a,b)=>Math.hypot(a.point.x-p.x,a.point.y-p.y)-Math.hypot(b.point.x-p.x,b.point.y-p.y))[0].side;}
 export function lineEndpoints(o){const [a,b]=o.points;return {start:{x:o.x+a[0]*o.w/o.baseW,y:o.y+a[1]*o.h/o.baseH},end:{x:o.x+b[0]*o.w/o.baseW,y:o.y+b[1]*o.h/o.baseH}};}
 // `items` puede ser el array del tablero o un Map id→objeto (O(1) por búsqueda en tableros grandes).
+// Lado que mira hacia un punto: se usa cuando el extremo es «automático» en rutas curvas o en codo.
+export function facingSide(o,t){const dx=(t.x-(o.x+o.w/2))/Math.max(1,o.w),dy=(t.y-(o.y+o.h/2))/Math.max(1,o.h);return Math.abs(dx)>=Math.abs(dy)?(dx>=0?'right':'left'):(dy>=0?'bottom':'top');}
+const NORMALS={left:{x:-1,y:0},right:{x:1,y:0},top:{x:0,y:-1},bottom:{x:0,y:1}};
+// ¿El segmento horizontal/vertical a-b pasa por dentro del rectángulo r (sin contar el borde)?
+function crosses(a,b,r){if(!r)return false;const e=1,x1=Math.min(a.x,b.x),x2=Math.max(a.x,b.x),y1=Math.min(a.y,b.y),y2=Math.max(a.y,b.y);return x2>r.x+e&&x1<r.x+r.w-e&&y2>r.y+e&&y1<r.y+r.h-e;}
+// Ruta ortogonal: sale y entra perpendicular a cada lado, elige entre varias candidatas la más corta que no atraviese las casillas.
+export function elbowRoute(start,end,n1,n2,ra,rb){const g=24,s={x:start.x+n1.x*g,y:start.y+n1.y*g},t={x:end.x+n2.x*g,y:end.y+n2.y*g},mx=(s.x+t.x)/2,my=(s.y+t.y)/2;
+ const xs=[mx],ys=[my],boxes=[ra,rb].filter(Boolean);for(const r of boxes){xs.push(r.x-g,r.x+r.w+g);ys.push(r.y-g,r.y+r.h+g);}
+ if(boxes.length){const u={x:Math.min(...boxes.map(r=>r.x)),y:Math.min(...boxes.map(r=>r.y))};u.r=Math.max(...boxes.map(r=>r.x+r.w));u.b=Math.max(...boxes.map(r=>r.y+r.h));xs.push(u.x-g,u.r+g);ys.push(u.y-g,u.b+g);}
+ const cands=[[{x:t.x,y:s.y}],[{x:s.x,y:t.y}]];for(const x of xs)cands.push([{x,y:s.y},{x,y:t.y}]);for(const y of ys)cands.push([{x:s.x,y},{x:t.x,y}]);
+ let best=null;for(const mid of cands){const pts=[start,s,...mid,t,end];let len=0,bad=0,bends=0;for(let k=1;k<pts.length;k++){const a=pts[k-1],b=pts[k];len+=Math.abs(b.x-a.x)+Math.abs(b.y-a.y);if(k>1&&k<pts.length-1)for(const r of boxes)if(crosses(a,b,r))bad++;}
+  // Volver sobre el tramo de salida o de llegada (dar media vuelta) también cuenta como fallo.
+  const back=(a,b,n)=>(b.x-a.x)*n.x+(b.y-a.y)*n.y<-.5;if(back(s,mid[0],n1))bad++;if(back(mid.at(-1),t,{x:-n2.x,y:-n2.y}))bad++;
+  for(let k=1;k<pts.length-1;k++){const a=pts[k-1],b=pts[k],c=pts[k+1];if((b.x-a.x)*(c.y-b.y)-(b.y-a.y)*(c.x-b.x)!==0)bends++;}
+  const score=bad*1e6+len+bends*12;if(!best||score<best.score)best={score,pts};}
+ const out=[];for(const q of best.pts){const a=out.at(-1),b=out.at(-2);if(a&&Math.abs(a.x-q.x)<.01&&Math.abs(a.y-q.y)<.01)continue;if(a&&b&&(Math.abs(a.x-b.x)<.01&&Math.abs(a.x-q.x)<.01||Math.abs(a.y-b.y)<.01&&Math.abs(a.y-q.y)<.01))out[out.length-1]=q;else out.push(q);}
+ return out;}
+const polyLength=pts=>{let s=0;for(let k=1;k<pts.length;k++)s+=Math.hypot(pts[k].x-pts[k-1].x,pts[k].y-pts[k-1].y);return s;};
+function polylineMid(pts){let total=0;for(let k=1;k<pts.length;k++)total+=Math.hypot(pts[k].x-pts[k-1].x,pts[k].y-pts[k-1].y);let left=total/2;for(let k=1;k<pts.length;k++){const a=pts[k-1],b=pts[k],d=Math.hypot(b.x-a.x,b.y-a.y);if(d>=left&&d>0)return {x:a.x+(b.x-a.x)*left/d,y:a.y+(b.y-a.y)*left/d};left-=d;}return pts[0];}
+// `items` puede ser el array del tablero o un Map id→objeto (O(1) por búsqueda en tableros grandes).
 export function connection(o,items){
  const find=id=>items instanceof Map?items.get(id):items.find(i=>i.id===id),a=find(o.from),b=find(o.to);if(!a&&!o.start||!b&&!o.end)return null;
- const ca=a?{x:a.x+a.w/2,y:a.y+a.h/2}:o.start,cb=b?{x:b.x+b.w/2,y:b.y+b.h/2}:o.end;
- const start=a?sides.includes(o.fromSide)?portPoint(a,o.fromSide,o.fromOffset):anchor(a,cb):o.start,end=b?sides.includes(o.toSide)?portPoint(b,o.toSide,o.toOffset):anchor(b,ca):o.end;
- const dx=end.x-start.x,dy=end.y-start.y,horizontal=Math.abs(dx)>=Math.abs(dy),d=Math.max(40,Math.min(500,Math.hypot(dx,dy)*.45));
- const normals={left:{x:-1,y:0},right:{x:1,y:0},top:{x:0,y:-1},bottom:{x:0,y:1}};
- const n1=normals[o.fromSide]||(horizontal?{x:Math.sign(dx)||1,y:0}:{x:0,y:Math.sign(dy)||1}),n2=normals[o.toSide]||(horizontal?{x:-Math.sign(dx)||-1,y:0}:{x:0,y:-Math.sign(dy)||-1});
  const route=routes.includes(o.routing)?o.routing:o.curve===false?'straight':'curve';
- if(route==='elbow'){
-  // Orthogonal route: leaves and enters along each side's normal (Z or L shape).
-  const h1=n1.x!==0,h2=n2.x!==0;let bends;
-  if(h1&&h2){const mx=(start.x+end.x)/2;bends=[{x:mx,y:start.y},{x:mx,y:end.y}];}
-  else if(!h1&&!h2){const my=(start.y+end.y)/2;bends=[{x:start.x,y:my},{x:end.x,y:my}];}
-  else bends=h1?[{x:end.x,y:start.y}]:[{x:start.x,y:end.y}];
-  return {start,end,c1:bends[0],c2:bends.at(-1),route,path:`M${start.x},${start.y}`+bends.map(b=>`L${b.x},${b.y}`).join('')+`L${end.x},${end.y}`};
- }
+ const ca=a?{x:a.x+a.w/2,y:a.y+a.h/2}:o.start,cb=b?{x:b.x+b.w/2,y:b.y+b.h/2}:o.end;
+ // Extremo automático: recto = punto del borde en la línea entre centros; curva/codo = centro del lado que mira al otro extremo.
+ const fromSide=sides.includes(o.fromSide)?o.fromSide:a&&route!=='straight'?facingSide(a,b?cb:o.end):null,toSide=sides.includes(o.toSide)?o.toSide:b&&route!=='straight'?facingSide(b,a?ca:o.start):null;
+ const start=a?fromSide?portPoint(a,fromSide,sides.includes(o.fromSide)?o.fromOffset:.5):anchor(a,cb):o.start,end=b?toSide?portPoint(b,toSide,sides.includes(o.toSide)?o.toOffset:.5):anchor(b,ca):o.end;
+ const dx=end.x-start.x,dy=end.y-start.y,horizontal=Math.abs(dx)>=Math.abs(dy),d=Math.max(40,Math.min(500,Math.hypot(dx,dy)*.45));
+ const n1=NORMALS[fromSide]||(horizontal?{x:Math.sign(dx)||1,y:0}:{x:0,y:Math.sign(dy)||1}),n2=NORMALS[toSide]||(horizontal?{x:-Math.sign(dx)||-1,y:0}:{x:0,y:-Math.sign(dy)||-1});
+ if(route==='elbow'){const pts=elbowRoute(start,end,n1,n2,a&&box(a),b&&box(b));return {start,end,c1:pts[1]||end,c2:pts.at(-2)||start,route,points:pts,mid:polylineMid(pts),length:polyLength(pts),path:'M'+pts.map(q=>`${q.x},${q.y}`).join('L')};}
  const c1={x:start.x+n1.x*d,y:start.y+n1.y*d},c2={x:end.x+n2.x*d,y:end.y+n2.y*d};
- return {start,end,c1,c2,route,path:route==='straight'?`M${start.x},${start.y}L${end.x},${end.y}`:`M${start.x},${start.y}C${c1.x},${c1.y} ${c2.x},${c2.y} ${end.x},${end.y}`};
+ if(route==='straight')return {start,end,c1,c2,route,points:[start,end],length:Math.hypot(dx,dy),mid:{x:(start.x+end.x)/2,y:(start.y+end.y)/2},path:`M${start.x},${start.y}L${end.x},${end.y}`};
+ const bez=k=>{const u=1-k;return {x:u*u*u*start.x+3*u*u*k*c1.x+3*u*k*k*c2.x+k*k*k*end.x,y:u*u*u*start.y+3*u*u*k*c1.y+3*u*k*k*c2.y+k*k*k*end.y};};
+ return {start,end,c1,c2,route,points:[start,c1,c2,end],length:polyLength(Array.from({length:13},(_,k)=>bez(k/12))),mid:{x:(start.x+3*c1.x+3*c2.x+end.x)/8,y:(start.y+3*c1.y+3*c2.y+end.y)/8},path:`M${start.x},${start.y}C${c1.x},${c1.y} ${c2.x},${c2.y} ${end.x},${end.y}`};
 }
-export function contentBounds(board){const index=new Map(board.items.map(o=>[o.id,o]));return union(board.items.map(o=>{if(o.type!=='connector')return o;const p=connection(o,index);if(!p)return null;const pts=p.route==='straight'?[p.start,p.end]:[p.start,p.end,p.c1,p.c2],x=Math.min(...pts.map(p=>p.x)),y=Math.min(...pts.map(p=>p.y));return {x,y,w:Math.max(1,Math.max(...pts.map(p=>p.x))-x),h:Math.max(1,Math.max(...pts.map(p=>p.y))-y)};}).filter(Boolean));}
+export function contentBounds(board){const index=new Map(board.items.map(o=>[o.id,o]));return union(board.items.map(o=>{if(o.type!=='connector')return o;const p=connection(o,index);if(!p)return null;const pts=p.points,x=Math.min(...pts.map(p=>p.x)),y=Math.min(...pts.map(p=>p.y));return {x,y,w:Math.max(1,Math.max(...pts.map(p=>p.x))-x),h:Math.max(1,Math.max(...pts.map(p=>p.y))-y)};}).filter(Boolean));}
 export function removeItems(board,ids){const gone=new Set(ids);board.items=board.items.filter(o=>!gone.has(o.id)&&!(o.type==='connector'&&(gone.has(o.from)||gone.has(o.to))));}
 export function duplicateItems(items,dx=30,dy=30){const map=new Map(items.map(o=>[o.id,uid()]));return items.filter(o=>o.type!=='connector'||(!o.from||map.has(o.from))&&(!o.to||map.has(o.to))).map(o=>({...copy(o),id:map.get(o.id),x:o.x+dx,y:o.y+dy,locked:false,...(o.type==='connector'?{from:map.get(o.from)||'',to:map.get(o.to)||'',...(o.start?{start:{x:o.start.x+dx,y:o.start.y+dy}}:{}),...(o.end?{end:{x:o.end.x+dx,y:o.end.y+dy}}:{})}:{})}));}
 export function normalizedStroke(points,width=3){const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);const x=Math.min(...xs),y=Math.min(...ys),w=Math.max(1,Math.max(...xs)-x),h=Math.max(1,Math.max(...ys)-y);return item('stroke',x,y,{w,h,baseW:w,baseH:h,width,points:points.map(p=>[p[0]-x,p[1]-y,p[2]])});}

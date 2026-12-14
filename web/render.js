@@ -12,8 +12,10 @@ export function objectMarkup(o,board,exporting=false,lookup=board.items){
  let content='';
  if(o.type==='connector'){
   const p=connection(o,lookup);if(!p)return '';const color=resolve(o.color,c.ink),straight=p.route==='straight',dash=o.dash==='dashed'?` stroke-dasharray="${o.width*3+4} ${o.width*2+4}"`:o.dash==='dotted'?` stroke-dasharray="0.1 ${o.width*2+3}"`:'';content=`<path class="connector-visible" d="${p.path}" stroke="${color}" stroke-width="${o.width}" fill="none" stroke-linecap="round" stroke-linejoin="round"${dash}/>${o.arrow?arrowHead(p.end,straight?p.start:p.c2,color,o.width):''}${o.startArrow?arrowHead(p.start,straight?p.end:p.c1,color,o.width):''}`;
-  if(!exporting)content+=`<path d="${p.path}" stroke="transparent" stroke-width="18" fill="none"/>`;
-  if(o.text){const mx=(p.start.x+p.end.x)/2,my=(p.start.y+p.end.y)/2;content+=`<rect x="${mx-70}" y="${my-13}" width="140" height="26" rx="8" fill="${c.bg}"/><text x="${mx}" y="${my+4}" text-anchor="middle" font-family="${esc(o.font)}" font-size="13" fill="${ink}">${esc(o.text.slice(0,26))}</text>`;}
+  // Zona de clic de 16 px en pantalla con cualquier zoom (no escala con la cámara).
+  if(!exporting)content+=`<path d="${p.path}" stroke="transparent" stroke-width="16" vector-effect="non-scaling-stroke" fill="none"/>`;
+  // Etiqueta: sobre el punto medio real de la ruta, a la medida del texto y con «…» si es muy larga.
+  if(o.text){const font=o.font||'Nunito',room=Math.max(28,Math.min(240,(p.length||240)-56)),shown=fitText(o.text,room,15,700,font),tw=textWidth(shown,15,700,font),w=tw+24,h=30,{x:mx,y:my}=p.mid;content+=`<g class="connector-label"><title>${esc(o.text)}</title><rect x="${mx-w/2}" y="${my-h/2}" width="${w}" height="${h}" rx="9" fill="${c.bg}" stroke="${color}" stroke-opacity=".28" stroke-width="1"/><text x="${mx}" y="${my+5}" text-anchor="middle" font-family="${esc(font)}, Nunito, sans-serif" font-size="15" font-weight="700" fill="${ink}">${esc(shown)}</text></g>`;}
   return `<g data-id="${esc(o.id)}" class="object-group${o.locked?' locked':''}">${content}</g>`;
  }
  if(o.type==='stroke')content=`<path d="${cachedInk(o)}" transform="scale(${w/o.baseW} ${h/o.baseH})" fill="${ink}"/>`;
@@ -44,6 +46,7 @@ export function standaloneSvg(board,bounds){
 // Los textos llevan class="list-text" para que la exportación PNG los sustituya por una imagen.
 // Recorta con «…» el texto que no cabe en una celda (medida real de la fuente; estimación si no hay DOM).
 const measureCtx=typeof document!=='undefined'?document.createElement('canvas').getContext('2d'):null,fitCache=new Map();
+function textWidth(text,size,weight,font){if(!measureCtx)return text.length*size*.55;measureCtx.font=`${weight} ${size}px "${font}", Nunito, sans-serif`;return measureCtx.measureText(text).width;}
 function fitText(text,width,size,weight,font){const key=text+'|'+width+'|'+size+'|'+weight+'|'+font;if(fitCache.has(key))return fitCache.get(key);let measure;if(measureCtx){measureCtx.font=`${weight} ${size}px "${font}", Nunito, sans-serif`;measure=s=>measureCtx.measureText(s).width;}else measure=s=>s.length*size*.55;let out=text;if(measure(text)>width){let lo=0,hi=text.length;while(lo<hi){const mid=(lo+hi+1)>>1;if(measure(text.slice(0,mid).trimEnd()+'…')<=width)lo=mid;else hi=mid-1;}out=text.slice(0,lo).trimEnd()+'…';}if(fitCache.size>4000)fitCache.clear();fitCache.set(key,out);return out;}
 function listMarkup(o,board,{fill,ink,stroke},exporting){
  const w=o.w,h=o.h,font=esc(o.font),paper=fill==='none'?colors(board).paper:fill,line=stroke==='none'?paperTone(paper,-.12):stroke,cols=listColumns(o),top=LIST.title+LIST.header;

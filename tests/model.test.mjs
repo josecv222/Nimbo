@@ -40,3 +40,16 @@ test('guías con índice ordenado: mismo imán que comparar con todos y con vari
   assert.ok(performance.now()-t0<50,'200 búsquedas entre 6000 objetos en menos de 50 ms');
   const s=guideSnap({x:262,y:261,w:100,h:80},idx,6);assert.deepEqual([s.dx,s.dy],[-2,-1]);assert.ok(s.lines.length>=2,'dibuja las guías de los objetos alineados');
 });
+
+import {elbowRoute,facingSide} from '../web/model.js';
+test('conexiones en codo: rodean las casillas en los casos difíciles y la etiqueta va en el punto medio de la ruta', () => {
+  const a={x:0,y:0,w:200,h:100},b={x:-40,y:220,w:200,h:100},N={left:{x:-1,y:0},right:{x:1,y:0},top:{x:0,y:-1},bottom:{x:0,y:1}};
+  const inside=(p,r)=>p.x>r.x+1&&p.x<r.x+r.w-1&&p.y>r.y+1&&p.y<r.y+r.h-1;
+  const port=(r,s)=>({left:{x:r.x,y:r.y+r.h/2},right:{x:r.x+r.w,y:r.y+r.h/2},top:{x:r.x+r.w/2,y:r.y},bottom:{x:r.x+r.w/2,y:r.y+r.h}})[s];
+  for(const s1 of Object.keys(N))for(const s2 of Object.keys(N)){const pts=elbowRoute(port(a,s1),port(b,s2),N[s1],N[s2],a,b);
+    for(let k=1;k<pts.length;k++){const p=pts[k-1],q=pts[k];assert.ok(p.x===q.x||p.y===q.y,'solo tramos horizontales o verticales');for(let f=.05;f<1;f+=.05){const m={x:p.x+(q.x-p.x)*f,y:p.y+(q.y-p.y)*f};assert.ok(!inside(m,a)&&!inside(m,b),`${s1}→${s2} no atraviesa`);}}}
+  assert.equal(facingSide(a,{x:500,y:60}),'right');assert.equal(facingSide(a,{x:90,y:-300}),'top');
+  const board=newBoard('t');const x=item('card',0,0,{w:200,h:100}),y=item('card',500,0,{w:200,h:100});board.items.push(x,y);
+  const c=item('connector',0,0,{from:x.id,to:y.id,fromSide:'auto',toSide:'auto',routing:'curve'});const p=connection(c,board.items);
+  assert.deepEqual([p.start.x,p.end.x],[200,500],'curva automática sale y entra por los lados que se miran');assert.ok(Math.abs(p.mid.x-350)<1&&p.length>=300);
+});
