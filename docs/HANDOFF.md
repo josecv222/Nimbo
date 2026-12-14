@@ -26,6 +26,8 @@ Validación actual: 9 tests modelo, sintaxis de 17 JS/3 PowerShell/5 Python, nav
 
 **2026-12-14 · 1.8.1:** escritura en objetos. El doble clic no abría el editor desde la 1.7 o antes: `setPointerCapture` en `pointerdown` redirige `dblclick` a `#viewport`, así que ahora se resuelve con `elementFromPoint`. Además, clic sobre el objeto ya seleccionado o Enter/F2 empiezan a escribir, y el editor deja el cursor al final en vez de seleccionar todo. No se activó «teclear para escribir» porque choca con Z y las letras de herramientas. Cubierto en `tests/tools.test.cjs`.
 
+**2026-12-14 · GitHub:** repositorio público https://github.com/josecv222/Nimbo (rama main, autorizado por el usuario) con Release v1.8.1 (`Nimbo-1.8.1-Windows.zip`, generado con `scripts/empaquetar-release.ps1`; instalador en `scripts/release`). Git se usa con `-c safe.directory=*` porque la carpeta pertenece a otro SID; la identidad local es la dirección noreply de GitHub. No se cambió la configuración global de Git.
+
 ## Localizar la tarea sin historial
 
 | Si necesitas… | Lee/toca primero |
