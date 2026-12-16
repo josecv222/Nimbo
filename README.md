@@ -1,19 +1,20 @@
-# Nimbo 1.11.0
+# Nimbo 1.12.0
 
 **Dale espacio a tus ideas.** Pizarra creativa infinita y local para Windows: casillas, notas adhesivas con tareas, listas, conectores, escritura a mano con presión (Wacom), reglas, lazo, guías de alineación e imágenes. En español, sin cuentas, sin nube y sin conexión a internet: tus tableros se quedan en tu PC.
 
 ## Descargar e instalar
 
-1. Descarga **Nimbo-1.11.0-Windows.zip** desde [Releases](https://github.com/josecv222/Nimbo/releases/latest).
-2. Descomprime todo el ZIP y haz doble clic en **Instalar Nimbo.cmd**.
+1. Descarga **Nimbo-Setup-1.12.0.exe** desde [Releases](https://github.com/josecv222/Nimbo/releases/latest).
+2. Ábrelo y pulsa **Instalar** (o **Actualizar** si ya tienes Nimbo).
 3. Nimbo se abre y queda en el menú Inicio y en el escritorio (también lo encuentran la búsqueda de Windows, Flow Launcher y PowerToys Run).
 
-No necesita permisos de administrador: se instala en `%LOCALAPPDATA%\Programs\Nimbo` y guarda los tableros en `%LOCALAPPDATA%\NimboPortable\Datos`. Para actualizar, instala la versión nueva encima: tus tableros se conservan.
+El instalador lleva dentro todo lo que Nimbo necesita, incluido .NET: no hay que instalar nada antes. No pide permisos de administrador: se instala en `%LOCALAPPDATA%\Programs\Nimbo` y guarda los tableros en `%LOCALAPPDATA%\NimboPortable\Datos`. Para actualizar, ejecuta el instalador nuevo: tus tableros se conservan. Se desinstala desde **Configuración → Aplicaciones**, y tus tableros siguen guardados.
 
-**Requisitos:** Windows 10/11 de 64 bits, [.NET 10 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/10.0) y Microsoft Edge WebView2 (incluido en Windows 11). Si falta alguno, el instalador lo indica y abre la página oficial. El instalador no está firmado: si aparece «Windows protegió su PC», pulsa «Más información» → «Ejecutar de todas formas».
+**Requisitos:** Windows 10/11 de 64 bits y Microsoft Edge WebView2, que ya viene con Windows 11; si falta, el instalador lo avisa y abre la página oficial. El instalador no está firmado: si aparece «Windows protegió su PC», pulsa «Más información» → «Ejecutar de todas formas».
 
-## Novedades de 1.9
+## Novedades
 
+- **1.12 · Lápiz como ratón e instalador .exe:** el lápiz de la Wacom toca botones y arrastra herramientas (casilla, nota, texto…) directamente al lienzo; un toque con el pulso ya no mueve objetos por error; los colores del panel funcionan mientras escribes; el texto y las casillas crecen hasta un ancho proporcional a lo que ves del lienzo; un único instalador .exe que incluye .NET.
 - **1.11 · Estilo por párrafo:** selecciona una parte del texto y pulsa Título, Subtítulo, Cuerpo o Pie: esa parte toma el estilo, y lo ves igual mientras escribes.
 - **1.10 · Textos que crecen y jerarquía:** el cuadro de texto nace pequeño y se ensancha al escribir hasta un ancho prudente; estilos Título, Subtítulo, Cuerpo y Pie con tamaños editables por tablero.
 - **1.9.3 · Conectores y flechas:** las líneas en codo rodean las casillas, la etiqueta se escribe directamente sobre la línea (doble clic) y se ajusta al texto, y conectar desde el interior elige solo el lado que mira al destino.

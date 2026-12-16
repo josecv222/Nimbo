@@ -71,3 +71,9 @@ test('párrafos con estilo: se alinean con las líneas, se limpian y se validan'
   b.items.push(o);const v=validate(JSON.parse(JSON.stringify(b)));assert.deepEqual(v.items[0].paras,['title','','caption']);assert.ok(hasParas(v.items[0]));
   const bad=JSON.parse(JSON.stringify(b));bad.items[0].paras=[{evil:1},'<b>','subtitle'];assert.deepEqual(validate(bad).items[0].paras,['','','subtitle']);
 });
+
+test('el límite del texto que crece (maxW) se valida y solo vale para textos y casillas', () => {
+  const b=newBoard('w');b.items.push(item('text',0,0,{text:'a',autoW:true,maxW:317}),item('card',0,0,{text:'b',autoW:true,maxW:99999}),item('note',0,0,{text:'c',autoW:true,maxW:300}));
+  const v=validate(JSON.parse(JSON.stringify(b)));
+  assert.deepEqual(v.items.map(o=>[o.autoW,o.maxW]),[[true,317],[true,undefined],[undefined,undefined]]);
+});

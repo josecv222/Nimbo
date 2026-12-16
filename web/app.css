@@ -282,3 +282,8 @@ body{color:var(--text)}.dark-ui{--accent:inherit;--accent-soft:inherit}
 #text-editor>div{min-height:1em}
 .object-text .paras>div{min-height:1em}
 .object-text.ellipse .paras,.object-text.diamond .paras{width:100%}
+/* 1.12: arrastrar herramientas al lienzo */
+.tool-dock{touch-action:none}
+.tool-ghost{position:fixed;left:0;top:0;z-index:300;width:46px;height:46px;margin:-23px 0 0 -23px;display:grid;place-items:center;border-radius:14px;background:var(--panel,#fff);color:var(--accent,#6d5bd0);border:1.5px solid var(--accent,#6d5bd0);box-shadow:0 10px 28px rgba(30,20,70,.22);pointer-events:none;opacity:.95;transition:opacity .12s}
+.tool-ghost.blocked{opacity:.45;border-style:dashed}
+.tool-ghost svg{width:22px;height:22px}
